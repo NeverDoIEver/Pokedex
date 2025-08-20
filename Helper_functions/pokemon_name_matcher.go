@@ -8,7 +8,7 @@ import (
 )
 
 func Matcher(germanPokemonName string) string {
-	pokemon_de_en, err := os.ReadFile("Pokedex/pokemon_names.json")
+	pokemon_de_en, err := os.ReadFile("pokemon_names.json")
 	if err != nil {
 		panic(err)
 	}

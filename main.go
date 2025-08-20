@@ -8,38 +8,43 @@ import (
 	"net/http"
 )
 
-type ApiResponse struct {
-	// Define the structure based on the JSON you expect
-	Name  string `json:"name"`
-	Value int    `json:"value"`
+func PrettyPrint(i interface{}) string {
+	s, _ := json.MarshalIndent(i, "", "\t")
+	return string(s)
 }
 
 func main() {
-	pokemonName := "Glurak"
-	Helper_functions.Matcher(pokemonName)
-	resp, err := http.Get("https://pokeapi.co/api/v2/pokemon-species/")
+
+	pokemonNameDE := "Glurak"
+	pokemonNameEN := Helper_functions.Matcher(pokemonNameDE)
+	print(pokemonNameEN)
+	resp, err := http.Get("https://pokeapi.co/api/v2/pokemon/?offset=20&limit=1302")
 	if err != nil {
 		panic(err)
 	}
+
 	defer resp.Body.Close()
+	body, err := io.ReadAll(resp.Body) // response body is []byte
+	fmt.Println(string(body))          // convert to string before print
 
-	// Read the response body
-	body, err := io.ReadAll(resp.Body)
-	if err != nil {
-		panic(err)
+	type PokemonNames struct {
+		Count    int    `json:"count"`
+		Next     any    `json:"next"`
+		Previous string `json:"previous"`
+		Results  []struct {
+			Name string `json:"name"`
+			URL  string `json:"url"`
+		} `json:"results"`
 	}
 
-	// Option 1: Unmarshal into a struct
-	var data ApiResponse
-	if err := json.Unmarshal(body, &data); err != nil {
-		panic(err)
+	var result PokemonNames
+	if err := json.Unmarshal(body, &result); err != nil { // Parse []byte to go struct pointer
+		fmt.Println("Can not unmarshal JSON")
 	}
-	fmt.Printf("Struct: %+v\n", data)
+	fmt.Println(PrettyPrint(result))
+	for _, rec := range result.Results {
 
-	// Option 2: Unmarshal into a map for dynamic data
-	var dynamic map[string]interface{}
-	if err := json.Unmarshal(body, &dynamic); err != nil {
-		panic(err)
+		fmt.Println(rec.URL)
+
 	}
-	fmt.Printf("Map: %+v\n", dynamic)
 }
